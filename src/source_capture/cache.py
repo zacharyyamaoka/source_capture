@@ -33,7 +33,9 @@ import pathlib
 import re
 import tempfile
 
-EXTENSIONS = {"application/pdf": "pdf", "text/html": "html", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
+EXTENSIONS = {"application/pdf": "pdf", "text/html": "html", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp",
+              "application/json": "json", "application/xml": "xml", "text/xml": "xml", "text/plain": "txt",
+              "model/step": "step", "application/zip": "zip"}
 
 
 def default_root() -> pathlib.Path:

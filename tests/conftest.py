@@ -32,6 +32,7 @@ APP = b"document.body.insertAdjacentHTML('beforeend', '<p id=added>Added by scri
 PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000002000000020802000000fdd49a73000000164944415478"
                     "9c63f8cfc0f01f0418c0ffff0300ff0bfe01e3bd6e1c0000000049454e44ae426082")
 PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
+STEP = b"ISO-10303-21;\nHEADER;\nFILE_NAME('part.step');\nENDSEC;\nDATA;\nENDSEC;\nEND-ISO-10303-21;\n"
 
 
 class Site(http.server.BaseHTTPRequestHandler):
@@ -46,6 +47,7 @@ class Site(http.server.BaseHTTPRequestHandler):
         routes = {"/page": (PAGE, "text/html; charset=utf-8"), "/style.css": (STYLE, "text/css"),
                   "/app.js": (APP, "application/javascript"), "/pic.png": (PNG, "image/png"),
                   "/doc.pdf": (PDF, "application/octet-stream"),
+                  "/part.step": (STEP, "application/octet-stream"),
                   "/changing": (Site.changing, "text/html"),
                   "/robots.txt": (b"User-agent: *\nDisallow: /private/\n", "text/plain"),
                   "/hop": (b"<!doctype html><title>hop</title><p>Moving on</p>"

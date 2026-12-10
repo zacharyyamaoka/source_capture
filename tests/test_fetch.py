@@ -4,7 +4,7 @@ agent being an argument now."""
 import pytest
 
 from source_capture.cache import Cache
-from source_capture.fetch import FetchRefused, Fetcher, media_type_of
+from source_capture.fetch import DISCOVERY_MEDIA_TYPES, FetchError, FetchRefused, Fetcher, media_type_of
 
 
 def test_refused_hosts_are_never_requested(tmp_path):
@@ -26,3 +26,24 @@ def test_robots_agent_is_the_callers(site, tmp_path):
     fetcher = Fetcher(Cache(tmp_path), robots_agent="markdownify", user_agent="markdownify/0.1")
     allowed, why = fetcher.allowed(f"{site}/private/page")
     assert not allowed and why.endswith("for markdownify")
+
+
+def test_discovery_media_types_are_sniffed_from_the_bytes():
+    assert media_type_of("application/octet-stream", b"ISO-10303-21;\nHEADER;") == "model/step"
+    assert media_type_of(None, b"PK\x03\x04....") == "application/zip"
+    assert media_type_of("application/json; charset=utf-8", b'{"products": []}') == "application/json"
+    assert media_type_of("text/xml", b"<?xml version='1.0'?><urlset/>") == "text/xml"
+    assert media_type_of(None, b"<?xml version='1.0'?><urlset/>") == "application/xml"
+
+
+def test_a_plain_fetcher_still_keeps_only_citable_types(site, tmp_path):
+    with pytest.raises(FetchError, match="model/step"):
+        Fetcher(Cache(tmp_path)).fetch(f"{site}/part.step")
+
+
+def test_a_discovery_fetcher_keeps_a_step_file_by_sha256(site, tmp_path):
+    cache = Cache(tmp_path)
+    fetched = Fetcher(cache, media_types=DISCOVERY_MEDIA_TYPES).fetch(f"{site}/part.step")
+    assert fetched.media_type == "model/step"
+    assert cache.source_path(fetched.sha256).name == "source.step"
+    assert cache.read(fetched.sha256).startswith(b"ISO-10303-21")

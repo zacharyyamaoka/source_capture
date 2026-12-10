@@ -44,6 +44,11 @@ REFUSED_HOSTS = {
     "nexar.com": "Octopart/Nexar data may not be stored beyond 24 h (nexar.com/api/legal); this cache keeps every input",
 }
 CITABLE_MEDIA_TYPES = ("application/pdf", "text/html", "image/png", "image/jpeg", "image/webp")
+# What a discovery walk reads besides citable pages (robot_part_maker's registry walk, 2026-12-10): a sitemap, a Shopify
+# products feed or a GitHub API answer, and the maker's own CAD and archives. Opt-in per Fetcher (`media_types=`), so a
+# plain capture still keeps only what it can cite.
+DISCOVERY_MEDIA_TYPES = CITABLE_MEDIA_TYPES + ("application/json", "application/xml", "text/xml", "text/plain",
+                                               "model/step", "application/zip")
 
 
 class FetchRefused(Exception):
@@ -101,12 +106,20 @@ def media_type_of(content_type: str | None, data: bytes) -> str:
         return "image/jpeg"
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "image/webp"
+    if head.lstrip().startswith(b"ISO-10303-21"):
+        return "model/step"  # a STEP file (ISO 10303-21), whatever the server called it
+    if data[:4] == b"PK\x03\x04":
+        return "application/zip"
     declared = (content_type or "").split(";")[0].strip().lower()
     if declared in ("text/html", "application/xhtml+xml"):
         return "text/html"
     lowered = data[:4096].lower()
     if b"<html" in lowered or b"<!doctype html" in lowered:
         return "text/html"
+    if declared.endswith("+json") or declared == "application/json":
+        return "application/json"
+    if declared in ("application/xml", "text/xml") or lowered.lstrip().startswith(b"<?xml"):
+        return declared if declared in ("application/xml", "text/xml") else "application/xml"
     return declared or "application/octet-stream"
 
 
@@ -118,8 +131,9 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class Fetcher:
     def __init__(self, cache: Cache, *, user_agent: str = USER_AGENT, robots_agent: str = ROBOTS_AGENT,
                  min_interval: float = MIN_INTERVAL_S, timeout: float = TIMEOUT_S, clock=time.time, sleep=time.sleep,
-                 log=None):
+                 log=None, media_types: tuple[str, ...] = CITABLE_MEDIA_TYPES):
         self.cache = cache
+        self.media_types = tuple(media_types)
         self.user_agent = user_agent
         self.robots_agent = robots_agent
         self.min_interval = min_interval
@@ -166,8 +180,8 @@ class Fetcher:
             if status != 200:
                 raise FetchError(f"{current}: HTTP {status}", status)
             media_type = media_type_of(headers.get("Content-Type"), body)
-            if media_type not in CITABLE_MEDIA_TYPES:
-                raise FetchError(f"{current}: {media_type} is not a media type source_capture keeps ({CITABLE_MEDIA_TYPES})", status)
+            if media_type not in self.media_types:
+                raise FetchError(f"{current}: {media_type} is not a media type this fetcher keeps ({self.media_types})", status)
             retrieved_at = iso_z(utc_now())
             sha256 = self.cache.put(body, media_type, {
                 "url": url, "final_url": current, "retrieved_at": retrieved_at, "http_status": status,
