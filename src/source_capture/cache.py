@@ -34,7 +34,7 @@ import re
 import tempfile
 
 EXTENSIONS = {"application/pdf": "pdf", "text/html": "html", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp",
-              "application/json": "json", "application/xml": "xml", "text/xml": "xml", "text/plain": "txt",
+              "application/json": "data.json", "application/xml": "xml", "text/xml": "xml", "text/plain": "txt",
               "model/step": "step", "application/zip": "zip"}
 
 

@@ -59,3 +59,11 @@ def test_a_bundle_written_without_retrievals_gets_its_first_one(tmp_path):
     meta = json.loads(meta_path.read_text())
     assert [r["url"] for r in meta["retrievals"]] == ["https://example.com/b.pdf"]
     assert meta["sha256"] == sha and cache.latest_retrieval("https://example.com/b.pdf")[0] == sha
+
+
+def test_a_json_answer_is_kept_beside_its_record_never_over_it(tmp_path):
+    """A JSON body stored as source.json would be overwritten by the bundle's own record (source.json)."""
+    cache = Cache(tmp_path)
+    sha = cache.put(b'{"license": {"spdx_id": "Apache-2.0"}}', "application/json", {"url": "https://api.example/x"})
+    assert cache.source_path(sha).name == "source.data.json"
+    assert cache.read(sha).startswith(b'{"license"')
