@@ -2,6 +2,8 @@
 
 The why behind the package:
 
+- [System](system.md) — the parts and how a link becomes a saved Source, as one diagram.
+- [Domain model](domain-model.md) — the types it speaks, generated from the code.
 - [Contract](contract.md) — what goes in, what comes out, what it refuses.
 - [The levels](levels.md) — how much of a web page to keep, and what each level costs.
 - [Where it looks, and why it is polite](where-it-looks.md) — local first, live as the fallback; the store; robots.txt and pacing.
