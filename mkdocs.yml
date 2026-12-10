@@ -23,6 +23,7 @@ nav:
       - how-to/index.md
       - Capture a web page: how-to/capture-a-web-page.md
       - Check a stored source against live: how-to/check-a-stored-source.md
+      - When a download fails: how-to/failed-downloads.md
       - Run the tests: how-to/run-the-tests.md
   - Reference: reference/index.md
   - Explanation:
