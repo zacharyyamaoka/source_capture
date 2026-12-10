@@ -1,6 +1,7 @@
 # Tests, the package-graph check, then the docs site to GitHub Pages. A red test still deploys (the site shows the code
 # as it is); a broken docs build (--strict: dead links, missing snippets) does not.
-# WHY the browser is installed: the tests drive headless Chromium on a local site, and so does gallery 04.
+# WHY the browser and SingleFile are installed: the tests drive headless Chromium on a local site (gallery 04 too), and
+# the `single` level runs SingleFile under /usr/bin/node (single.py pins that path), so node is linked there.
 name: docs
 on:
   push:
@@ -23,10 +24,18 @@ jobs:
           python-version: "3.13"
       - name: Package graph
         run: python3 tools/package_graph.py --check
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Install
         run: |
           uv sync --extra test --group docs
           uv run playwright install --with-deps chromium
+          [ -x /usr/bin/node ] || sudo ln -s "$(command -v node)" /usr/bin/node
+          uv run source-capture install-singlefile
       - name: Tests
         run: uv run --extra test pytest -q || echo "pytest exited $?"
       - name: Docs
