@@ -56,4 +56,6 @@ def test_a_bundle_written_without_retrievals_gets_its_first_one(tmp_path):
     meta_path = cache.bundle_dir(sha) / "source.json"
     meta_path.write_text(json.dumps({"sha256": sha, "media_type": "application/pdf"}))  # another tool's record
     cache.put(b"%PDF-1.4 x", "application/pdf", {"url": "https://example.com/b.pdf"})
-    assert [r["url"] for r in json.loads(meta_path.read_text())["retrievals"]] == ["https://example.com/b.pdf"]
+    meta = json.loads(meta_path.read_text())
+    assert [r["url"] for r in meta["retrievals"]] == ["https://example.com/b.pdf"]
+    assert meta["sha256"] == sha and cache.latest_retrieval("https://example.com/b.pdf")[0] == sha

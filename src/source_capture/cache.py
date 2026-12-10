@@ -160,6 +160,8 @@ class Cache:
             # WHY setdefault: a bundle another tool wrote (a Markdownify conversion's source.json) has no retrievals
             # yet; the first polite fetch of the same bytes starts the list instead of failing.
             meta.setdefault("retrievals", []).append(retrieval)
+            for key, value in (("sha256", sha256), ("bytes", len(data)), ("media_type", media_type)):
+                meta.setdefault(key, value)
             write_json(bundle / "source.json", meta)
         return sha256
 
@@ -173,7 +175,7 @@ class Cache:
                 continue
             for retrieval in meta.get("retrievals", []):
                 if retrieval.get("url") == url and (best is None or retrieval["retrieved_at"] > best[1]["retrieved_at"]):
-                    best = (meta["sha256"], retrieval)
+                    best = (meta.get("sha256") or meta_path.parent.name, retrieval)
         return best
 
     # --- logs ------------------------------------------------------------------------------------
