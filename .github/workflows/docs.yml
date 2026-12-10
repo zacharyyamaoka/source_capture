@@ -29,7 +29,7 @@ jobs:
           version: 10
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24   # WHY 24 (the dev box runs 24): SingleFile uses the global CloseEvent, missing before Node 23
       - name: Install
         run: |
           uv sync --extra test --group docs
