@@ -1082,6 +1082,18 @@ wheels = [
 ]
 
 [[package]]
+name = "mkdocs-panzoom-plugin"
+version = "0.5.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mkdocs" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e0/5c/91200496bfe6e408c6523e2934dbc7895d7348b029839d09bbfce9dbf3b7/mkdocs_panzoom_plugin-0.5.3.tar.gz", hash = "sha256:b87b020cf2b88ae67d790f82ce00f52b399e8e1d3e0bbe11334d2b6268e99a77", size = 22924, upload-time = "2026-10-24T16:46:21.936Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b8/93/0342343d9c146ace06a1c9f4639dcffdd30d90b7e001c7907fd8230a7444/mkdocs_panzoom_plugin-0.5.3-py3-none-any.whl", hash = "sha256:bf81912a99d1405064ab274f5a648168eba6abc8e3d00d97c3622642ee32dcc7", size = 22957, upload-time = "2026-10-24T16:46:20.79Z" },
+]
+
+[[package]]
 name = "mkdocstrings"
 version = "1.0.8"
 source = { registry = "https://pypi.org/simple" }
@@ -1884,6 +1896,7 @@ docs = [
     { name = "mkdocs" },
     { name = "mkdocs-gallery" },
     { name = "mkdocs-material" },
+    { name = "mkdocs-panzoom-plugin" },
     { name = "mkdocstrings", extra = ["python"] },
     { name = "pillow" },
 ]
@@ -1907,6 +1920,7 @@ docs = [
     { name = "mkdocs", specifier = ">=1.6,<2" },
     { name = "mkdocs-gallery", specifier = ">=0.10" },
     { name = "mkdocs-material", specifier = ">=9.7,<10" },
+    { name = "mkdocs-panzoom-plugin", specifier = ">=0.5" },
     { name = "mkdocstrings", extras = ["python"], specifier = ">=0.29" },
     { name = "pillow", specifier = ">=11" },
 ]
