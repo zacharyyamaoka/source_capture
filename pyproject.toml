@@ -1,0 +1,37 @@
+[project]
+name = "source-capture"
+version = "0.1.0"
+description = "A source's location abstracted away (URL, local file, stored copy): saved locally at a chosen fidelity, local first, live as the fallback."
+license = "MIT"
+authors = [{ name = "Zach Yamaoka" }]
+requires-python = ">=3.12"
+# WHY only source-msgs: the resolver, the cache and the polite fetcher are stdlib; the browser levels are an extra.
+dependencies = ["source-msgs @ git+https://github.com/zacharyyamaoka/source_msgs@v0.1"]
+
+[project.optional-dependencies]
+# The browser levels (snapshot, pdf, single, archive; markdownify CONTRACT §2.1): Playwright's headless Chromium, and
+# Webrecorder's warcio + py-wacz for the archive, all stock. `single` also needs SingleFile: `source-capture install-singlefile`.
+capture = ["warcio>=1.7", "wacz>=0.5", "playwright>=1.48", "pillow>=10"]
+# `source_capture.replay`: is the archive really replayable offline (a pixel diff against snapshot.jpg).
+replay = ["source-capture[capture]", "numpy>=1.26"]
+test = ["pytest>=8", "source-capture[replay]"]
+
+[project.scripts]
+source-capture = "source_capture.cli:main"
+
+[project.urls]
+Source = "https://github.com/zacharyyamaoka/source_capture"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/source_capture"]
+exclude = ["src/source_capture/singlefile/node_modules"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
