@@ -1,12 +1,15 @@
 [project]
 name = "source-capture"
-version = "0.2.0"
-description = "A source's location abstracted away (URL, local file, stored copy): saved locally at a chosen fidelity, local first, live as the fallback."
+version = "0.3.0"
+description = "Raw in, Source out: the Source type and its location selectors, and a source saved locally at a chosen fidelity (URL, local file, stored copy), local first, live as the fallback."
 license = "MIT"
 authors = [{ name = "Zach Yamaoka" }]
 requires-python = ">=3.12"
-# WHY only source-msgs: the resolver, the cache and the polite fetcher are stdlib; the browser levels are an extra.
-dependencies = ["source-msgs @ git+https://github.com/zacharyyamaoka/source_msgs@v0.2"]
+# WHY none: Source, the selectors, the resolver, the cache and the polite fetcher are stdlib (tests/test_stdlib_only.py);
+# the browser levels are an extra. Since v0.3 (2026-12-10) Source and the selectors live here — source_msgs is
+# archived — so the old source_msgs <-> source_capture tag pair is gone. No `highlight` extra: source-highlighter
+# depends on this package, and Source.highlight() names the install when it is missing.
+dependencies = []
 
 [project.optional-dependencies]
 # The browser levels (snapshot, pdf, single, archive; markdownify CONTRACT §2.1): Playwright's headless Chromium, and

@@ -5,7 +5,7 @@ import pathlib
 
 import pytest
 from conftest import PAGE, PDF, Site
-from source_msgs import Source
+from source_capture import Source
 
 from source_capture import CaptureConfig, Unavailable, resolve
 from source_capture.resolver import BrowserUnavailable, browser_available

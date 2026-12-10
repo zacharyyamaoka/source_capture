@@ -93,7 +93,7 @@ def _check(argv: list[str]) -> int:
                         "updated with this one")
     arguments = parser.parse_args(argv)
 
-    from source_msgs import Source
+    from .source import Source
 
     from .status import check
 

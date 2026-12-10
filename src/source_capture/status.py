@@ -30,7 +30,7 @@ import time
 from datetime import UTC, datetime
 from typing import Any
 
-from source_msgs import Source
+from .source import Source
 
 from .cache import Cache
 from .fetch import FetchError, FetchRefused, Fetcher, media_type_of

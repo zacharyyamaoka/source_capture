@@ -3,14 +3,27 @@
 **Save any source locally — wherever it lives (URL, local file, a copy already stored) — at the fidelity you choose,
 local first, live as the fallback.**
 
-A `source_msgs.Source` says *what* a source is; source_capture gets its bytes onto this disk. You pick the capture
-levels to keep (how much of a web page to save) and where they go; it prints what each level costs.
+**Raw in, Source out** (Zach, 2026-12-10). `Source` — what a source is — lives here, with its location selectors
+(`PageBox`, `TextQuote`, … an address into a source); source_capture gets its bytes onto this disk. You pick the
+capture levels to keep (how much of a web page to save) and where they go; it prints what each level costs.
+Highlighting is built on top: [source-highlighter](https://github.com/zacharyyamaoka/source-highlighter) — Source in,
+Highlighted out.
+
+```python
+from source_capture import CaptureConfig, PageBox, Source, parse
+
+src = Source.from_url("https://example.com/").capture(CaptureConfig(keep=("html", "snapshot")))  # a saved Source
+box = parse("page=2&xywh=percent:61,40,7,2")          # == PageBox(2, 0.61, 0.40, 0.07, 0.02); box.compact() back
+src.highlight(box).show("box")                         # needs source-highlighter; nothing else here does
+```
+
+The method `Source.capture(config)` returns the saved `Source` so it chains; the function `capture(source, config)`
+returns the full `Resolved` record (where it came from, levels missing, notes):
 
 ```python
 from pathlib import Path
 
-from source_msgs import Source
-from source_capture import CaptureConfig, capture, size_table
+from source_capture import CaptureConfig, Source, capture, size_table
 
 config = CaptureConfig(keep=("html", "snapshot"), out=Path("example"))
 first = capture(Source.from_url("https://example.com/", title="Example"), config)
@@ -88,34 +101,36 @@ once) stays in source-highlighter, which needs its location resolver for it.
 ## Install
 
 ```bash
-pip install "source-capture @ git+https://github.com/zacharyyamaoka/source_capture@v0.2"              # core: stdlib + source-msgs
-pip install "source-capture[capture] @ git+https://github.com/zacharyyamaoka/source_capture@v0.2"     # the browser levels
+pip install "source-capture @ git+https://github.com/zacharyyamaoka/source_capture@v0.3"              # core: Source + selectors, stdlib only
+pip install "source-capture[capture] @ git+https://github.com/zacharyyamaoka/source_capture@v0.3"     # the browser levels
 playwright install chromium            # the browser the levels use (headless only)
 source-capture install-singlefile      # only for the `single` level (pinned single-file-cli, via pnpm)
 ```
 
-Tests: `uv run --extra test pytest -q` (34 tests on a local `http.server` site; nothing touches the network). The
+Tests: `uv run --extra test pytest -q` (the tests run on a local `http.server` site; nothing touches the network). The
 browser tests need `uv run --extra test playwright install chromium` and `source-capture install-singlefile` once.
 
 ## Depends on / Used by
 
-- **Depends on:** [source_msgs](https://github.com/zacharyyamaoka/source_msgs) (`Source`); with the `capture` extra,
+- **Depends on:** nothing at its core (stdlib only); with the `capture` extra,
   [Playwright](https://playwright.dev/python/), Webrecorder's [warcio](https://github.com/webrecorder/warcio) and
   [py-wacz](https://github.com/webrecorder/py-wacz), Pillow; for `single`,
   [SingleFile](https://github.com/gildas-lormeau/single-file-cli) run as its own process (AGPL-3.0, unmodified).
-- **Used by:** [source_msgs](https://github.com/zacharyyamaoka/source_msgs) (`Source.capture(using="auto")` tries
-  this first), [markdownify](https://github.com/zacharyyamaoka/markdownify) (`markdownify capture` = these levels +
+- **Used by:** [source-highlighter](https://github.com/zacharyyamaoka/source-highlighter) (draws on a `Source`),
+  [datasheet-extractor](https://github.com/zacharyyamaoka/datasheet-extractor) and robotparts (a value's `where` is a
+  selector — core only), [markdownify](https://github.com/zacharyyamaoka/markdownify) (`markdownify capture` = these levels +
   its conversion; its `fetch`/`cache`/`capture_*` modules re-export this package).
-- **Should migrate here:** robotparts' `tools/ingestor/fetch.py` + `cache.py` (the older copy Markdownify's were
-  adapted from), source-highlighter's `fetch.py` + the source-level half of its `check.py`, and source_msgs'
-  stdlib `_fetch.py` fallback once every user installs this.
+- **Could migrate here:** source-highlighter's `fetch.py` + the source-level half of its `check.py`. robotparts'
+  `tools/ingestor/fetch.py` + `cache.py` (the older copy Markdownify's were adapted from) stay separate on purpose:
+  their cache layout, image acceptance, user agent and field names differ, and robotparts' stored records depend on them.
 
 ## Out of scope
 
 - Converting a source to markdown, or finding words in it — that is [markdownify](https://github.com/zacharyyamaoka/markdownify).
 - Drawing highlights, or checking that a cited *quote* is still there — [source-highlighter](https://github.com/zacharyyamaoka/source-highlighter).
-- The `Source` type itself — [source_msgs](https://github.com/zacharyyamaoka/source_msgs); this package defines no second one.
+- Markdown of a source (`Source.to_markdown()` is gone since v0.3) — Markdownify.
 - Crawling: one source at a time, on request. New capture levels: the six are markdownify CONTRACT §2.1's.
 
-Extracted 2026-12-10 from Markdownify's `fetch.py`, `cache.py`, `capture*.py` and source-highlighter's `check.py`
+`Source` and the selectors moved in from [source_msgs](https://github.com/zacharyyamaoka/source_msgs) (archived;
+its tags v0.1/v0.2 still install) in v0.3, 2026-12-10. The capture code was extracted 2026-12-10 from Markdownify's `fetch.py`, `cache.py`, `capture*.py` and source-highlighter's `check.py`
 (same author, MIT).

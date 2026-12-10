@@ -1,4 +1,4 @@
-"""Where a source lives, abstracted away: given a `source_msgs.Source`, return its bytes on this disk.
+"""Where a source lives, abstracted away: given a `Source`, return its bytes on this disk.
 
 Local first, then live, else say why (never silently):
 
@@ -22,7 +22,7 @@ import json
 import pathlib
 from dataclasses import replace
 
-from source_msgs import Source
+from .source import Source
 
 from .cache import Cache
 from .config import CaptureConfig
@@ -43,7 +43,7 @@ class Unavailable(Exception):
 
 class BrowserUnavailable(ImportError):
     """`keep` asks for a level only the headless browser builds, and the `capture` extra is not installed.
-    WHY an ImportError: callers that fall back to a lighter capture (source_msgs' `using="auto"`) already catch it."""
+    WHY an ImportError: callers that fall back to a lighter capture (`Source.capture()` with no config) already catch it."""
 
 
 @dataclasses.dataclass(frozen=True)

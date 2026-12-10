@@ -1263,11 +1263,8 @@ wheels = [
 
 [[package]]
 name = "source-capture"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
-dependencies = [
-    { name = "source-msgs" },
-]
 
 [package.optional-dependencies]
 capture = [
@@ -1300,16 +1297,10 @@ requires-dist = [
     { name = "pytest", marker = "extra == 'test'", specifier = ">=8" },
     { name = "source-capture", extras = ["capture"], marker = "extra == 'replay'" },
     { name = "source-capture", extras = ["replay"], marker = "extra == 'test'" },
-    { name = "source-msgs", git = "https://github.com/zacharyyamaoka/source_msgs?rev=v0.2" },
     { name = "wacz", marker = "extra == 'capture'", specifier = ">=0.5" },
     { name = "warcio", marker = "extra == 'capture'", specifier = ">=1.7" },
 ]
 provides-extras = ["capture", "replay", "test"]
-
-[[package]]
-name = "source-msgs"
-version = "0.2.0"
-source = { git = "https://github.com/zacharyyamaoka/source_msgs?rev=v0.2#9a9027cfaa5db2b930881bc2a75e10b604ea138a" }
 
 [[package]]
 name = "surt"

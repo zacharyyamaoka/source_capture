@@ -3,7 +3,7 @@ dead after three failures a day apart, robots.txt never counted, and the stored 
 
 import pytest
 from conftest import FakeTime, Site
-from source_msgs import Source
+from source_capture import Source
 
 from source_capture import CaptureConfig, check, resolve
 from source_capture.cache import Cache
