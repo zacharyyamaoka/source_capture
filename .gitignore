@@ -3,3 +3,7 @@ __pycache__/
 *.egg-info/
 node_modules/
 .pytest_cache/
+site/
+build/
+docs/gallery/
+reports/media/

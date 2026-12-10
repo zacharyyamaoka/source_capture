@@ -19,6 +19,20 @@ capture = ["warcio>=1.7", "wacz>=0.5", "playwright>=1.48", "pillow>=10"]
 replay = ["source-capture[capture]", "numpy>=1.26"]
 test = ["pytest>=8", "source-capture[replay]"]
 
+[dependency-groups]
+# WHY pinned majors (package standard, 2026-12-10): every package's site must look the same; bump them in
+# package_template, then `uvx copier update`. mkdocs-gallery 0.10.4 uses ast.Str (gone in Python 3.14), so
+# .python-version is 3.13; lift it when it ships a fix or the docs move to Zensical. The gallery runs the examples, and
+# 04 drives the browser: build with `uv run --extra test --group docs mkdocs build --strict`.
+docs = [
+    "mkdocs>=1.6,<2",          # 2.0 drops plugins; stay on 1.x until Zensical
+    "mkdocs-material>=9.7,<10",
+    "mkdocstrings[python]>=0.29",
+    "mkdocs-gallery>=0.10",
+    "pillow>=11",              # mkdocs-gallery makes the card thumbnails with it
+    "matplotlib>=3.9",         # gallery 04 draws the snapshot and its word boxes through the matplotlib scraper
+]
+
 [project.scripts]
 source-capture = "source_capture.cli:main"
 

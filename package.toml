@@ -1,0 +1,69 @@
+# What this package says about itself, for hubs and for tools/package_graph.py (schema package/1).
+# WHY one file of facts about itself only (Zach, 2026-11-24, decentralized self-description): a hub that lists packages
+# reads these; "Used by" is never written here, it is the reverse of other packages' built_on.
+schema = "package/1"
+name = "source_capture"
+one_line = "Raw in, Source out: save any source locally — URL, local file or a stored copy — at the fidelity you choose, local first, live as the fallback."
+languages = ["python"]
+
+[links]
+github = "https://github.com/zacharyyamaoka/source_capture"
+docs = "https://zacharyyamaoka.github.io/source_capture/"
+
+# One entry per thing this package stands on. kind = "stock" (off the shelf) or "ours" (one of Zach's packages: its name
+# must be that package's package.toml name, so the graph links both ways). `for` = what it is used for, one phrase.
+# WHY no "ours" entry: source_msgs folded in at v0.3 (archived); the core is stdlib only (tests/test_stdlib_only.py).
+
+[[built_on]]
+name = "Python standard library"
+url = "https://docs.python.org/3/library/"
+kind = "stock"
+for = "the core: Source, the selectors, the resolver, the store and the polite fetcher (urllib, robotparser)"
+
+[[built_on]]
+name = "Playwright + Chromium"
+url = "https://playwright.dev/python/"
+kind = "stock"
+for = "the one headless visit that builds the snapshot, pdf and archive levels (`capture` extra; Apache-2.0)"
+
+[[built_on]]
+name = "warcio"
+url = "https://github.com/webrecorder/warcio"
+kind = "stock"
+for = "writing every response of the visit as WARC records (`capture` extra; Apache-2.0)"
+
+[[built_on]]
+name = "py-wacz"
+url = "https://github.com/webrecorder/py-wacz"
+kind = "stock"
+for = "packing the WARC into a replayable WACZ, the `archive` level (`capture` extra)"
+
+[[built_on]]
+name = "Pillow"
+url = "https://python-pillow.org/"
+kind = "stock"
+for = "the snapshot JPEG (`capture` extra; MIT-CMU)"
+
+[[built_on]]
+name = "SingleFile (single-file-cli)"
+url = "https://github.com/gildas-lormeau/single-file-cli"
+kind = "stock"
+for = "the `single` level: the rendered page as one HTML file, run as its own process (AGPL-3.0, unmodified)"
+
+[[built_on]]
+name = "numpy"
+url = "https://numpy.org/"
+kind = "stock"
+for = "the replay check's pixel diff against snapshot.jpg (`replay` extra; BSD-3-Clause)"
+
+[[built_on]]
+name = "pytest (dev only)"
+url = "https://docs.pytest.org/"
+kind = "stock"
+for = "the tests, against a local http.server site (MIT)"
+
+[[built_on]]
+name = "MkDocs Material + mkdocs-gallery + mkdocstrings (docs only)"
+url = "https://squidfunk.github.io/mkdocs-material/"
+kind = "stock"
+for = "this docs site and its gallery"
