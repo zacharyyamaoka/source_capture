@@ -33,10 +33,11 @@ IS_URL = ("http://", "https://")
 
 
 class Unavailable(Exception):
-    """No stored copy and no live bytes. `.tried` lists (where, why) for every attempt."""
+    """No stored copy and no live bytes. `.tried` lists (where, why) for every attempt; `.refused` is True when the
+    live request was not made at all (robots.txt, a refused host) rather than made and failed."""
 
-    def __init__(self, origin: str, tried: list[tuple[str, str]]):
-        self.origin, self.tried = origin, list(tried)
+    def __init__(self, origin: str, tried: list[tuple[str, str]], *, refused: bool = False):
+        self.origin, self.tried, self.refused = origin, list(tried), refused
         super().__init__(f"{origin}: not available — " + "; ".join(f"{where}: {why}" for where, why in tried))
 
 
@@ -123,7 +124,7 @@ def resolve(source: Source | str, config: CaptureConfig | None = None, *, log=No
         tried.append(("live", str(error)))
         if partial is not None:
             return replace(partial, notes=_notes(tried))
-        raise Unavailable(source.origin, tried) from error
+        raise Unavailable(source.origin, tried, refused=isinstance(error, FetchRefused)) from error
 
 
 def _live(source: Source, url: str, config: CaptureConfig, cache: Cache, tried, log) -> Resolved:

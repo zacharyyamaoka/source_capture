@@ -1,12 +1,12 @@
 [project]
 name = "source-capture"
-version = "0.1.0"
+version = "0.2.0"
 description = "A source's location abstracted away (URL, local file, stored copy): saved locally at a chosen fidelity, local first, live as the fallback."
 license = "MIT"
 authors = [{ name = "Zach Yamaoka" }]
 requires-python = ">=3.12"
 # WHY only source-msgs: the resolver, the cache and the polite fetcher are stdlib; the browser levels are an extra.
-dependencies = ["source-msgs @ git+https://github.com/zacharyyamaoka/source_msgs@v0.1"]
+dependencies = ["source-msgs @ git+https://github.com/zacharyyamaoka/source_msgs@v0.2"]
 
 [project.optional-dependencies]
 # The browser levels (snapshot, pdf, single, archive; markdownify CONTRACT §2.1): Playwright's headless Chromium, and

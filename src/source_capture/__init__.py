@@ -1,7 +1,7 @@
 """source_capture: a source's location abstracted away — URL, local file or stored copy — saved locally at a chosen
 fidelity (the capture levels), local first, live as the fallback."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 from .cache import Cache  # noqa: E402
 from .status import check, fallback  # noqa: E402

@@ -88,8 +88,8 @@ once) stays in source-highlighter, which needs its location resolver for it.
 ## Install
 
 ```bash
-pip install "source-capture @ git+https://github.com/zacharyyamaoka/source_capture@v0.1"              # core: stdlib + source-msgs
-pip install "source-capture[capture] @ git+https://github.com/zacharyyamaoka/source_capture@v0.1"     # the browser levels
+pip install "source-capture @ git+https://github.com/zacharyyamaoka/source_capture@v0.2"              # core: stdlib + source-msgs
+pip install "source-capture[capture] @ git+https://github.com/zacharyyamaoka/source_capture@v0.2"     # the browser levels
 playwright install chromium            # the browser the levels use (headless only)
 source-capture install-singlefile      # only for the `single` level (pinned single-file-cli, via pnpm)
 ```

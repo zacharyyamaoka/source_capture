@@ -71,8 +71,10 @@ def test_unavailable_says_every_place_it_tried(site, tmp_path):
     message = str(gone.value)
     assert "stored copy: none under" in message and "live:" in message and "HTTP 404" in message
     assert [where for where, _ in gone.value.tried] == ["stored copy", "live"]
-    with pytest.raises(Unavailable, match="robots.txt disallows"):
+    assert not gone.value.refused
+    with pytest.raises(Unavailable, match="robots.txt disallows") as refused:
         resolve(f"{site}/private/x", CaptureConfig(keep=HTML_ONLY, root=tmp_path / "store"))
+    assert refused.value.refused
     with pytest.raises(Unavailable, match="not asked \\(offline\\)"):
         resolve(f"{site}/page", CaptureConfig(keep=HTML_ONLY, root=tmp_path / "empty", offline=True))
     with pytest.raises(Unavailable, match="does not exist"):
