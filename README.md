@@ -117,8 +117,6 @@ One record per real decision, in [`docs/peps/`](docs/peps/) (newest first; all o
 |---|---|
 | [datasheet-extractor](https://zacharyyamaoka.github.io/datasheet-extractor/) | the compact selectors every `where` is written with (v0.3, core only; formerly source_msgs) |
 | [source-highlighter](https://zacharyyamaoka.github.io/source-highlighter/) | the `Source` type and the eight selectors (PEP 0001; formerly source_msgs), re-exported |
-| [source-highlighter](https://zacharyyamaoka.github.io/source-highlighter/) | the `Source` type and the eight selectors (PEP 0001; formerly source_msgs), re-exported |
-| [source_msgs](https://zacharyyamaoka.github.io/source_msgs/) | the `capture` extra: v0.2's Source.capture() delegates to it; since v0.3 it holds Source and the selectors (the successor) |
 <!-- /package-graph:used-by -->
 <!-- --8<-- [end:used-by] -->
 
