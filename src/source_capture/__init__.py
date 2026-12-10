@@ -11,7 +11,7 @@ stored copy — saved locally at a chosen fidelity (the capture levels), local f
 stdlib only; the browser levels are the `capture` extra. Highlighting is built on top, in source-highlighter.
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 # WHY source first: resolver and status import it, and it imports nothing of this package at module level
 # (Source.capture imports the resolver lazily), so there is no import cycle.
