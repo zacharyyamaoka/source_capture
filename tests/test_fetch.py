@@ -47,3 +47,13 @@ def test_a_discovery_fetcher_keeps_a_step_file_by_sha256(site, tmp_path):
     assert fetched.media_type == "model/step"
     assert cache.source_path(fetched.sha256).name == "source.step"
     assert cache.read(fetched.sha256).startswith(b"ISO-10303-21")
+
+
+def test_a_bundle_written_without_retrievals_gets_its_first_one(tmp_path):
+    import json
+    cache = Cache(tmp_path)
+    sha = cache.put(b"%PDF-1.4 x", "application/pdf", {"url": "https://example.com/a.pdf"})
+    meta_path = cache.bundle_dir(sha) / "source.json"
+    meta_path.write_text(json.dumps({"sha256": sha, "media_type": "application/pdf"}))  # another tool's record
+    cache.put(b"%PDF-1.4 x", "application/pdf", {"url": "https://example.com/b.pdf"})
+    assert [r["url"] for r in json.loads(meta_path.read_text())["retrievals"]] == ["https://example.com/b.pdf"]

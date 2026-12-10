@@ -157,7 +157,9 @@ class Cache:
             if not path.is_file():
                 atomic_write(path, data)
             meta = self.meta(sha256) or {"sha256": sha256, "bytes": len(data), "media_type": media_type, "retrievals": []}
-            meta["retrievals"].append(retrieval)
+            # WHY setdefault: a bundle another tool wrote (a Markdownify conversion's source.json) has no retrievals
+            # yet; the first polite fetch of the same bytes starts the list instead of failing.
+            meta.setdefault("retrievals", []).append(retrieval)
             write_json(bundle / "source.json", meta)
         return sha256
 
