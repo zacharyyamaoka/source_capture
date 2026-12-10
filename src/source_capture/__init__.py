@@ -35,9 +35,10 @@ from .selectors import (  # noqa: E402
 from .cache import Cache  # noqa: E402
 from .status import check, fallback  # noqa: E402
 from .config import CaptureConfig  # noqa: E402
-from .fetch import FetchError, FetchRefused, Fetcher  # noqa: E402
+from .fetch import BotWall, FetchError, FetchRefused, Fetcher  # noqa: E402
 from .levels import DEFAULT_KEEP, LEVELS, Captured, Level, size_table  # noqa: E402
 from .resolver import BrowserUnavailable, Resolved, Unavailable, resolve, stored_levels  # noqa: E402
+from .ladder import Blocked, Fetched, NotFound, fetch_ladder  # noqa: E402
 
 
 def capture(source, config: CaptureConfig | None = None, *, log=None) -> Resolved:
@@ -46,7 +47,7 @@ def capture(source, config: CaptureConfig | None = None, *, log=None) -> Resolve
     return resolve(source, config, log=log)
 
 
-__all__ = ["BrowserUnavailable", "Cache", "CaptureConfig", "Captured", "Css", "DEFAULT_KEEP", "FetchError",
+__all__ = ["Blocked", "BotWall", "Fetched", "NotFound", "fetch_ladder", "BrowserUnavailable", "Cache", "CaptureConfig", "Captured", "Css", "DEFAULT_KEEP", "FetchError",
            "FetchRefused", "Fetcher", "FrozenDict", "KINDS", "LEVELS", "Level", "Note", "Page", "PageBox", "Resolved",
            "SELECTORS", "Selector", "Source", "TableCell", "TextPosition", "TextQuote", "Unavailable", "Unconvertible",
            "XPath", "as_selector", "cache_root", "capture", "check", "fallback", "from_location", "kind_of", "parse",

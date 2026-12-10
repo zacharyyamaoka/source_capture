@@ -1,6 +1,7 @@
 """`source-capture <url|path> --keep html,snapshot --out DIR`: save a source locally and print the size of every level.
 
-Also `source-capture check <url|path|bundle-dir>` (is it still there, still the same bytes) and
+Also `source-capture check <url|path|bundle-dir>` (is it still there, still the same bytes),
+`source-capture fetch <url|owner/repo@ref:path>` (the fetch ladder: every legitimate route, every attempt printed) and
 `source-capture install-singlefile` (the pinned SingleFile CLI the `single` level runs).
 """
 
@@ -33,6 +34,8 @@ def _capture(argv: list[str]) -> int:
                         "$MARKDOWNIFY_CACHE, else ~/.cache/markdownify)")
     parser.add_argument("--refresh", action="store_true", help="fetch live even when a stored copy exists")
     parser.add_argument("--offline", action="store_true", help="stored copies only; never touch the network")
+    parser.add_argument("--robots", choices=("obey", "local"), default="obey", help="local: robots.txt is advisory "
+                        "(logged, not blocking) for local on-demand use; refused hosts and the pace still hold")
     parser.add_argument("--dry-sizes", action="store_true", help="a web page: visit, measure and print every level's "
                         "size, keep nothing (single included, so this makes the second visit too)")
     arguments = parser.parse_args(argv)
@@ -44,7 +47,7 @@ def _capture(argv: list[str]) -> int:
 
     try:
         config = CaptureConfig(keep=parse_keep(arguments.keep), root=arguments.root, out=arguments.out,
-                               refresh=arguments.refresh, offline=arguments.offline)
+                               refresh=arguments.refresh, offline=arguments.offline, robots=arguments.robots)
     except ValueError as error:
         parser.error(str(error))
     log = lambda message: print(message, file=sys.stderr)  # noqa: E731
@@ -113,10 +116,41 @@ def _check(argv: list[str]) -> int:
     return 0
 
 
+def _fetch(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="source-capture fetch",
+        description="Get a document by every legitimate route (the fetch ladder): a repository file or directory from its "
+        "raw URL at a pinned commit, a plain polite fetch, a headless render of an empty JS page, then alternate sources "
+        "(the maker's sibling domains, the Wayback Machine, the maker's GitHub org). A bot wall is never worked around. "
+        "Prints the outcome (fetched / blocked / not found) and every attempt; exit 0 only when fetched.")
+    parser.add_argument("target", help="an http(s) URL, a GitHub blob/tree/raw link or owner/repo@ref:path")
+    parser.add_argument("--model", help="the exact model an alternate source must name (e.g. AD60-G10-D14)")
+    parser.add_argument("--root", type=pathlib.Path, help="the local store (default: as for capture)")
+    parser.add_argument("--robots", choices=("obey", "local"), default="local", help="default: %(default)s")
+    parser.add_argument("--json", action="store_true", help="print the outcome as JSON")
+    arguments = parser.parse_args(argv)
+
+    import dataclasses
+
+    from .cache import Cache
+    from .ladder import Fetched, describe, fetch_ladder
+
+    outcome = fetch_ladder(arguments.target, model=arguments.model, cache=Cache(arguments.root),
+                           robots=arguments.robots, log=lambda message: print(message, file=sys.stderr))
+    if arguments.json:
+        record = {"outcome": type(outcome).__name__, **dataclasses.asdict(outcome)}
+        print(json.dumps(record, indent=2, ensure_ascii=False, default=str))
+    else:
+        print("\n".join(describe(outcome)))
+    return 0 if isinstance(outcome, Fetched) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "check":
         return _check(argv[1:])
+    if argv and argv[0] == "fetch":
+        return _fetch(argv[1:])
     if argv and argv[0] == "install-singlefile":
         from .single import install
 

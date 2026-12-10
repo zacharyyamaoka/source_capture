@@ -17,6 +17,8 @@ class CaptureConfig:
     out: where the kept levels go (default: the store's `bundles/<sha256>/`). Also searched first for a stored copy.
     refresh: skip stored copies and fetch live (the stored copies stay).
     offline: stored copies only; never touch the network.
+    robots: "obey" (default) or "local": robots.txt advisory, logged not blocking, for local on-demand use (Zach,
+        2026-12-10). Refused hosts, the honest User-Agent and the pace per host hold either way.
     """
 
     keep: tuple[str, ...] = DEFAULT_KEEP
@@ -24,6 +26,7 @@ class CaptureConfig:
     out: pathlib.Path | None = None
     refresh: bool = False
     offline: bool = False
+    robots: str = "obey"
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "keep", parse_keep(",".join(self.keep)))

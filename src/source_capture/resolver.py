@@ -8,7 +8,13 @@ Local first, then live, else say why (never silently):
 4. the live URL, politely (robots.txt, one request per second per host, refused hosts never asked), stored by sha256:
    through the headless browser when `keep` asks for more than the delivered bytes, else one plain request;
 5. a stored copy that holds the bytes but not every level asked for, when the live fetch failed (`missing` says which);
-6. otherwise `Unavailable`, whose message lists every place tried and why each failed.
+6. the fetch ladder's alternates (`source_capture.ladder`: the maker's sibling domains, the Wayback Machine, the
+   maker's GitHub org), when the live fetch failed or met a bot wall;
+7. otherwise `Unavailable`, whose message lists every place tried and why each failed. `.outcome` is "blocked" (a bot
+   wall or a refusal: never worked around) or "not_found".
+
+A GitHub/GitLab/Bitbucket file link is read from its raw URL pinned to the commit (the ladder's github rung), never
+from its web page.
 
 WHY the stored copy wins over live by default (Zach, 2026-12-10: "local-first/live fallback"): a cited source must
 read the same tomorrow, and asking a site again for bytes already held is a request the politeness rules exist to
@@ -38,6 +44,7 @@ class Unavailable(Exception):
 
     def __init__(self, origin: str, tried: list[tuple[str, str]], *, refused: bool = False):
         self.origin, self.tried, self.refused = origin, list(tried), refused
+        self.outcome = "blocked" if refused or any("bot wall" in why for _where, why in tried) else "not_found"
         super().__init__(f"{origin}: not available — " + "; ".join(f"{where}: {why}" for where, why in tried))
 
 
@@ -49,7 +56,7 @@ class BrowserUnavailable(ImportError):
 @dataclasses.dataclass(frozen=True)
 class Resolved:
     source: Source                      # saved: .path is the primary bytes, .stored the other kept levels
-    where: str                          # "saved" | "file" | "stored" | "live"
+    where: str                          # "saved" | "file" | "stored" | "live" | "alternate"
     directory: pathlib.Path | None      # the bundle directory (None for a file read in place)
     missing: tuple[str, ...] = ()       # levels asked for that this copy does not hold
     notes: tuple[str, ...] = ()         # attempts that failed on the way here, and why
@@ -114,6 +121,17 @@ def resolve(source: Source | str, config: CaptureConfig | None = None, *, log=No
         tried.append(("live", "not asked (offline)"))
         raise Unavailable(source.origin, tried)
 
+    from . import ladder
+
+    repo = ladder.parse_repo_ref(url)
+    if repo is not None and repo.kind == "file":
+        outcome = ladder.fetch_ladder(url, cache=cache, robots=config.robots, ladder=ladder.LADDER[:1], log=log)
+        if isinstance(outcome, ladder.Fetched):
+            return Resolved(source=_from_bundle(cache.bundle_dir(outcome.file.sha256), source), where="live",
+                            directory=cache.bundle_dir(outcome.file.sha256), notes=_notes(tried + [
+                                ("github", f"read from {outcome.file.url} ({outcome.note})")]))
+        tried += [(f"{a.rung} {a.url}", a.reason) for a in outcome.tried]
+        raise Unavailable(source.origin, tried, refused=isinstance(outcome, ladder.Blocked))
     try:
         return _live(source, url, config, cache, tried, log)
     except BrowserUnavailable:
@@ -124,11 +142,18 @@ def resolve(source: Source | str, config: CaptureConfig | None = None, *, log=No
         tried.append(("live", str(error)))
         if partial is not None:
             return replace(partial, notes=_notes(tried))
+        outcome = ladder.fetch_ladder(url, cache=cache, robots=config.robots, ladder=(ladder.Rung(
+            "alternates", ladder.alternates_rung),), log=log)
+        tried += [(f"{a.rung} {a.url}", a.reason) for a in outcome.tried if a.result != "skipped"]
+        if isinstance(outcome, ladder.Fetched):
+            directory = cache.bundle_dir(outcome.file.sha256)
+            return Resolved(source=_from_bundle(directory, source), where="alternate", directory=directory,
+                            notes=_notes(tried))
         raise Unavailable(source.origin, tried, refused=isinstance(error, FetchRefused)) from error
 
 
 def _live(source: Source, url: str, config: CaptureConfig, cache: Cache, tried, log) -> Resolved:
-    fetcher = Fetcher(cache, log=log or (lambda message: None))
+    fetcher = Fetcher(cache, log=log or (lambda message: None), robots=config.robots)
     if config.needs_browser and source.kind == "html":
         if not browser_available():
             raise BrowserUnavailable(f"keep={','.join(config.keep)} needs the headless browser: "

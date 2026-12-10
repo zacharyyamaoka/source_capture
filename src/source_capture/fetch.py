@@ -9,7 +9,13 @@ research note "Viam and Full Stack Component Prior Art for robotparts", 2026-10-
   enforced across processes through a per-host lock in the cache;
 - McMaster-Carr is never fetched (no scraping at all), and neither is Octopart/Nexar, whose terms forbid
   storing their data beyond 24 hours (this cache keeps every input for good);
-- redirects are followed by hand, so each hop is checked against its own host's robots.txt and pace.
+- redirects are followed by hand, so each hop is checked against its own host's robots.txt and pace;
+- a bot wall (Cloudflare deny or challenge, CAPTCHA, JS cookie challenge; `source_capture.botwall`) is never stored as
+  the source and never worked around: `BotWall` (a `FetchRefused`) says so and the caller looks elsewhere.
+
+`robots="local"` (Zach, 2026-12-10: "no longer that concerned with bots, we are just doing it local"): robots.txt is
+advisory, logged but not blocking, for this local, on-demand use. The honest User-Agent, the pace per host and the
+refused hosts stay. The default is still "obey".
 
 What changed from robotparts: the media types (PNG/JPEG/WebP page images too), the user agent, and the retrieval
 record's `http_status` field name (markdownify CONTRACT §2). What changed from Markdownify: the user agent and the
@@ -29,6 +35,7 @@ import urllib.request
 import urllib.robotparser
 
 from . import __version__
+from .botwall import bot_wall_reason
 from .cache import Cache, iso_z, sha256_bytes, utc_now
 
 USER_AGENT = f"source-capture/{__version__} (saves a cited source once, +https://github.com/zacharyyamaoka/source_capture)"
@@ -49,10 +56,22 @@ CITABLE_MEDIA_TYPES = ("application/pdf", "text/html", "image/png", "image/jpeg"
 # plain capture still keeps only what it can cite.
 DISCOVERY_MEDIA_TYPES = CITABLE_MEDIA_TYPES + ("application/json", "application/xml", "text/xml", "text/plain",
                                                "model/step", "application/zip")
+# Keep any media type: a file in a repository at a commit (an STL, a .3mf, a KiCad board) is the source as it is.
+ANY_MEDIA_TYPE = ("*",)
+ROBOTS_POLICIES = ("obey", "local")
+ERROR_BODY_BYTES = 4 * 1024 * 1024   # an error page is read this far, so a bot wall can be told from a plain 403
 
 
 class FetchRefused(Exception):
     """The fetcher will not request this URL (a refused host, or robots.txt says no)."""
+
+
+class BotWall(FetchRefused):
+    """The site answered with a bot wall instead of the page. Never stored, never retried another way."""
+
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
 
 
 class FetchError(Exception):
@@ -131,7 +150,10 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 class Fetcher:
     def __init__(self, cache: Cache, *, user_agent: str = USER_AGENT, robots_agent: str = ROBOTS_AGENT,
                  min_interval: float = MIN_INTERVAL_S, timeout: float = TIMEOUT_S, clock=time.time, sleep=time.sleep,
-                 log=None, media_types: tuple[str, ...] = CITABLE_MEDIA_TYPES):
+                 log=None, media_types: tuple[str, ...] = CITABLE_MEDIA_TYPES, robots: str = "obey"):
+        if robots not in ROBOTS_POLICIES:
+            raise ValueError(f"robots={robots!r}: one of {ROBOTS_POLICIES}")
+        self.robots = robots
         self.cache = cache
         self.media_types = tuple(media_types)
         self.user_agent = user_agent
@@ -155,7 +177,7 @@ class Fetcher:
             raise FetchRefused(f"{host_of(url)}: {reason}")
         if not refresh:
             cached = self.cache.latest_retrieval(url)
-            if cached is not None and self.cache.has(cached[0]):
+            if cached is not None and self.cache.has(cached[0]) and not self._stored_wall(cached[0]):
                 sha256, retrieval = cached
                 meta = self.cache.meta(sha256) or {}
                 return Fetched(url=url, final_url=retrieval.get("final_url") or url, sha256=sha256,
@@ -177,10 +199,14 @@ class Fetcher:
                     raise FetchError(f"{current}: HTTP {status} without a Location")
                 current = normalize_url(urllib.parse.urljoin(current, location))
                 continue
+            if status != 200 or media_type_of(headers.get("Content-Type"), body) == "text/html":
+                wall = bot_wall_reason(status, headers, body)
+                if wall:
+                    raise BotWall(f"{current}: bot wall: {wall}", status)
             if status != 200:
                 raise FetchError(f"{current}: HTTP {status}", status)
             media_type = media_type_of(headers.get("Content-Type"), body)
-            if media_type not in self.media_types:
+            if "*" not in self.media_types and media_type not in self.media_types:
                 raise FetchError(f"{current}: {media_type} is not a media type this fetcher keeps ({self.media_types})", status)
             retrieved_at = iso_z(utc_now())
             sha256 = self.cache.put(body, media_type, {
@@ -213,7 +239,18 @@ class Fetcher:
         parser, _delay = self._robots_for(origin)
         if parser.can_fetch(self.robots_agent, url):
             return True, "allowed by robots.txt"
+        if self.robots == "local":
+            why = f"{origin}/robots.txt disallows {url} for {self.robots_agent}: advisory under robots='local'"
+            self.log(why)
+            return True, why
         return False, f"{origin}/robots.txt disallows {url} for {self.robots_agent}"
+
+    def _stored_wall(self, sha256: str) -> bool:
+        """A wall page an older version stored as the source: never served from the cache."""
+        if (self.cache.meta(sha256) or {}).get("media_type") != "text/html":
+            return False
+        path = self.cache.source_path(sha256)
+        return path is not None and bot_wall_reason(200, {}, path.read_bytes()) is not None
 
     # --- robots.txt ----------------------------------------------------------------------------------
     def _robots_for(self, origin: str) -> tuple[urllib.robotparser.RobotFileParser, float]:
@@ -289,7 +326,10 @@ class Fetcher:
         except urllib.error.HTTPError as http_error:
             status = http_error.code
             headers = dict(http_error.headers.items()) if http_error.headers else {}
-            body = b""
+            try:  # WHY read the error page: a bot wall and a plain 403 look alike until their bodies are read
+                body = http_error.read(min(max_bytes, ERROR_BODY_BYTES))
+            except (OSError, ValueError):
+                body = b""
         except (urllib.error.URLError, OSError, ValueError) as network_error:
             # WHY ValueError: http.client refuses a malformed URL with InvalidURL, a ValueError.
             error = str(getattr(network_error, "reason", network_error))

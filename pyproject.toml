@@ -54,3 +54,4 @@ exclude = ["src/source_capture/singlefile/node_modules"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["network: asks live sites (GitHub, stepperonline); deselect with -m 'not network'"]
