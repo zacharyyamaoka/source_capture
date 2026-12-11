@@ -206,7 +206,7 @@ def test_a_missing_page_is_not_found_and_says_where_it_looked(tmp_path):
     outcome = fetch_ladder("https://example.org/gone.pdf", fetcher=fetcher, github_api=no_api, search_code=None,
                            makers={})
     assert isinstance(outcome, NotFound)
-    assert {a.rung for a in outcome.tried} == {"github", "plain", "browser", "alternates"}
+    assert {a.rung for a in outcome.tried} == {"github", "plain", "browser", "alternates", "user_chrome"}
 
 
 def test_no_outcome_ever_asks_a_person_to_download(tmp_path):

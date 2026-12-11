@@ -85,9 +85,15 @@ climbs a ladder of legitimate routes and records every attempt:
 3. **browser**: a headless render, only for a page the plain fetch got as an empty JS shell.
 4. **alternates**: the same path on the maker's other domains (robotparts `makers.toml`, plus sister stores), a
    Wayback Machine snapshot, a file of the same name in the maker's GitHub orgs; each must name `--model`.
+5. **user_chrome**: last resort, only after a bot wall left every rung above Blocked: a `claude -p --chrome` sub-agent
+   (Sonnet) opens the page in a new tab of the user's own Chrome (the first account whose extension is ready,
+   personal first), saves its text and download links, can save a linked file through the page's own `fetch()`, and
+   closes the tab. One at a time. A challenge seen there is never touched (Blocked), a file behind a sign-in is
+   `Blocked("needs sign-in")`. Off with `--no-user-chrome` or `SOURCE_CAPTURE_USER_CHROME=0`.
 
 A **bot wall** (Cloudflare deny or challenge, CAPTCHA, JS cookie challenge) is `Blocked("bot wall: …")`: never
-solved, rendered, proxied or retried under another identity; the ladder goes to the alternates. The outcome is
+solved, rendered, proxied or retried under another identity; the ladder goes to the alternates, then to the user's
+own Chrome, where an ordinary page load is the whole rung. The outcome is
 `Fetched`, `Blocked(reason, tried)` or `NotFound(tried)`; when it is not `Fetched`, find the fact in another source or
 leave it unstated with the reason.
 

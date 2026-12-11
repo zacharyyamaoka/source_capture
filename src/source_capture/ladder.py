@@ -20,9 +20,13 @@ or None` (None: the rung does not apply), and `fetch_ladder` runs them top to bo
 4. **alternates**: the same document elsewhere: the same path on the maker's other domains (robotparts makers.toml,
    plus `SIBLING_DOMAINS`), a Wayback Machine snapshot, and a file of the same name in the maker's GitHub orgs. Each
    one is checked to name `model` when a model is given.
+5. **user_chrome**: only when the ladder so far ended on a bot wall and nothing fetched it: the page (or a file URL)
+   is read in the user's own Chrome through a Claude in Chrome sub-agent (`source_capture.user_chrome`). A challenge
+   seen there is never touched (Blocked), a file behind a sign-in is `Blocked("needs sign-in")`. Off with
+   `user_chrome=False` or `SOURCE_CAPTURE_USER_CHROME=0`.
 
 A bot wall (`source_capture.botwall`) is `Blocked(reason="bot wall: …")`: the browser rung is skipped (rendering a
-challenge is running it) and the ladder goes straight to the alternates.
+challenge is running it) and the ladder goes straight to the alternates, then to the user's own Chrome.
 
 Outcomes: `Fetched`, `Blocked(reason, tried)`, `NotFound(tried)`. WHY no fourth outcome that asks a person to save a
 file (Zach, 2026-12-10, /rate bad: "I don't want to have to manually do anything. the AI should be able to find it
@@ -60,7 +64,7 @@ SHA = re.compile(r"[0-9a-f]{40}")
 # --- outcomes -----------------------------------------------------------------------------------------
 @dataclasses.dataclass(frozen=True)
 class Attempt:
-    rung: str             # github | plain | browser | alternates
+    rung: str             # github | plain | browser | alternates | user_chrome
     url: str
     result: str           # fetched | blocked | not_found | error | thin | skipped
     reason: str
@@ -118,6 +122,7 @@ class Context:
     search_code: Callable[[str, str], list[str]] | None = None   # (file name, org) -> GitHub blob URLs
     github_api: Callable[[str], object] | None = None   # "/repos/o/r/contents/p?ref=x" -> parsed JSON (gh CLI)
     browser: bool = True
+    user_chrome: object | None = None              # a user_chrome.UserChrome, or None: the rung is off
     log: Callable[[str], None] = lambda message: None
     state: dict = dataclasses.field(default_factory=dict)   # what earlier rungs found (a wall, a thin page)
 
@@ -501,6 +506,29 @@ def alternates_rung(target: str, context: Context) -> Outcome | None:
     return NotFound(target, tuple(tried))
 
 
+# --- the user_chrome rung -----------------------------------------------------------------------------
+def user_chrome_rung(target: str, context: Context) -> Outcome | None:
+    """The last resort: read the page in the user's own Chrome, only after a bot wall left everything else Blocked."""
+    if (context.user_chrome is None or not context.state.get("walled") or context.state.get("repository")
+            or not target.startswith(("http://", "https://")) or is_local_host(target) or refused_reason(target)):
+        return None
+    from .user_chrome import looks_like_file
+
+    url = normalize_url(target)
+    if looks_like_file(url):
+        return context.user_chrome.fetch(None, files=(url,), cache=context.fetcher.cache)
+    return context.user_chrome.fetch(url, cache=context.fetcher.cache)
+
+
+def default_user_chrome(log=None):
+    """The user's-Chrome engine, or None when `SOURCE_CAPTURE_USER_CHROME` is 0/off/false (tests, CI)."""
+    if os.environ.get("SOURCE_CAPTURE_USER_CHROME", "").strip().lower() in ("0", "off", "false", "no"):
+        return None
+    from .user_chrome import UserChrome
+
+    return UserChrome(log=log or (lambda message: None))
+
+
 # --- the runner ----------------------------------------------------------------------------------------
 @dataclasses.dataclass(frozen=True)
 class Rung:
@@ -509,19 +537,26 @@ class Rung:
 
 
 LADDER: tuple[Rung, ...] = (Rung("github", github_rung), Rung("plain", plain_rung), Rung("browser", browser_rung),
-                            Rung("alternates", alternates_rung))
+                            Rung("alternates", alternates_rung), Rung("user_chrome", user_chrome_rung))
 
 
 def fetch_ladder(target: str, *, model: str | None = None, cache: Cache | None = None, fetcher: Fetcher | None = None,
                  robots: str = "local", makers: dict | None = None, search_code=gh_search_code, github_api=gh_api,
-                 browser: bool = True,
+                 browser: bool = True, user_chrome=True,
                  ladder: tuple[Rung, ...] = LADDER, log=None) -> Outcome:
-    """Run `ladder` on `target` (a URL or a bare repository reference) until one rung fetches it."""
+    """Run `ladder` on `target` (a URL or a bare repository reference) until one rung fetches it.
+
+    `user_chrome`: True (the default engine, unless SOURCE_CAPTURE_USER_CHROME=0), False, or a `UserChrome`."""
     log = log or (lambda message: None)
+    if user_chrome is True:
+        user_chrome = default_user_chrome(log)
+    elif user_chrome is False:
+        user_chrome = None
     if fetcher is None:
         fetcher = Fetcher(cache or Cache(), media_types=ANY_MEDIA_TYPE, robots=robots, log=log)
     context = Context(fetcher=fetcher, model=model, makers=default_makers() if makers is None else makers,
-                      search_code=search_code, github_api=github_api, browser=browser, log=log)
+                      search_code=search_code, github_api=github_api, browser=browser,
+                      user_chrome=user_chrome, log=log)
     tried: list[Attempt] = []
     blocked: Blocked | None = None
     for rung in ladder:
@@ -532,7 +567,10 @@ def fetch_ladder(target: str, *, model: str | None = None, cache: Cache | None =
         tried += outcome.tried
         if isinstance(outcome, Fetched):
             return dataclasses.replace(outcome, tried=tuple(tried))
-        if isinstance(outcome, Blocked) and blocked is None:
+        if isinstance(outcome, Blocked) and outcome.reason.startswith("bot wall"):
+            context.state["walled"] = True
+        # WHY the user_chrome rung's reason wins: it is the last word ("needs sign-in", "no Chrome ready").
+        if isinstance(outcome, Blocked) and (blocked is None or rung.name == "user_chrome"):
             blocked = outcome
     if blocked is not None:
         return Blocked(target, blocked.reason, tuple(tried))
@@ -548,6 +586,12 @@ def _why_skipped(rung: str, context: Context, target: str = "") -> str:
         return "a repository file is read from its raw URL, not its web page"
     if rung == "browser":
         return "the plain fetch was not an empty JS page"
+    if rung == "user_chrome":
+        if context.user_chrome is None:
+            return "off (user_chrome=False or SOURCE_CAPTURE_USER_CHROME=0)"
+        if refused_reason(target):
+            return "a refused host is not read in the user's browser either"
+        return "only after a bot wall left every other rung Blocked"
     return "does not apply"
 
 

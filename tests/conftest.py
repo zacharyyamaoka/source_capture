@@ -97,3 +97,9 @@ class FakeTime:
 
     def sleep(self, seconds: float) -> None:
         self.now += seconds
+
+
+@pytest.fixture(autouse=True)
+def _no_user_chrome(monkeypatch):
+    """WHY: the user_chrome rung opens a tab in Zach's real Chrome; no test reaches it unless it injects a fake."""
+    monkeypatch.setenv("SOURCE_CAPTURE_USER_CHROME", "0")

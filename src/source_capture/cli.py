@@ -121,13 +121,16 @@ def _fetch(argv: list[str]) -> int:
         prog="source-capture fetch",
         description="Get a document by every legitimate route (the fetch ladder): a repository file or directory from its "
         "raw URL at a pinned commit, a plain polite fetch, a headless render of an empty JS page, then alternate sources "
-        "(the maker's sibling domains, the Wayback Machine, the maker's GitHub org). A bot wall is never worked around. "
+        "(the maker's sibling domains, the Wayback Machine, the maker's GitHub org), and last, after a bot wall, the page "
+        "in the user's own Chrome (Claude in Chrome). A bot wall is never worked around. "
         "Prints the outcome (fetched / blocked / not found) and every attempt; exit 0 only when fetched.")
     parser.add_argument("target", help="an http(s) URL, a GitHub blob/tree/raw link or owner/repo@ref:path")
     parser.add_argument("--model", help="the exact model an alternate source must name (e.g. AD60-G10-D14)")
     parser.add_argument("--root", type=pathlib.Path, help="the local store (default: as for capture)")
     parser.add_argument("--robots", choices=("obey", "local"), default="local", help="default: %(default)s")
     parser.add_argument("--json", action="store_true", help="print the outcome as JSON")
+    parser.add_argument("--no-user-chrome", action="store_true",
+                        help="never fall back to reading the page in the user's own Chrome (the last rung)")
     arguments = parser.parse_args(argv)
 
     import dataclasses
@@ -136,7 +139,8 @@ def _fetch(argv: list[str]) -> int:
     from .ladder import Fetched, describe, fetch_ladder
 
     outcome = fetch_ladder(arguments.target, model=arguments.model, cache=Cache(arguments.root),
-                           robots=arguments.robots, log=lambda message: print(message, file=sys.stderr))
+                           robots=arguments.robots, user_chrome=not arguments.no_user_chrome,
+                           log=lambda message: print(message, file=sys.stderr))
     if arguments.json:
         record = {"outcome": type(outcome).__name__, **dataclasses.asdict(outcome)}
         print(json.dumps(record, indent=2, ensure_ascii=False, default=str))
