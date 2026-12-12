@@ -1,12 +1,11 @@
 # source_capture
 
 <!-- WHY a hero (Zach, 2026-12-10: "a hero video/image/diagram on each home page that really at a glance tells you what
-you want to see"). A real capture, not a drawing: tools/make_hero.py runs this package's code on a local page and
-draws the stored snapshot with its word boxes beside the folder it wrote. Re-run it when the levels change. -->
+you want to see"). The hero is the first gallery example's first figure, refreshed on every docs build
+(tools/mkdocs_hooks/hero.py): a real result, never a drawing. -->
 <figure class="hero" markdown>
-![A link in, a saved Source out: the stored snapshot of a small page with every word boxed, beside the capture levels kept on disk and their measured sizes](assets/hero.png)
-<figcaption>A link in, a saved Source out — a real capture of a small local page (<code>tools/make_hero.py</code>):
-the stored snapshot with its word boxes, and each capture level kept on disk, measured. How the parts fit:
+![The first gallery example's result: a Source made from a link, a file and text](assets/hero.png)
+<figcaption>A Source in, a saved Source out: the first gallery example's real result. How the parts fit:
 <a href="explanation/system/">System</a>.</figcaption>
 </figure>
 
@@ -14,7 +13,7 @@ the stored snapshot with its word boxes, and each capture level kept on disk, me
 
 ## Install
 
---8<-- "README.md:install"
+--8<-- "docs/how-to/install.md:install"
 
 ## Quick start
 
@@ -22,8 +21,25 @@ the stored snapshot with its word boxes, and each capture level kept on disk, me
 
 ## Scope
 
---8<-- "README.md:scope"
+--8<-- "docs/explanation/scope.md:scope"
+
+[More on scope](explanation/scope.md) · [the contract](explanation/contract.md)
+
+## Built on
+
+--8<-- "README.md:built-on"
+
+## Used by
+
+--8<-- "README.md:used-by"
 
 ## Where to go next
 
---8<-- "README.md:docs-map"
+<!-- WHY here, not in the README (Zach, 2026-12-11: "really slim it down... most of the stuff should be in the
+documentation"): the docs map is for someone already on the docs site. -->
+| | |
+|---|---|
+| [Tutorial](tutorial/index.md) | learn it by doing, simple → complex (the [gallery](gallery/index.md), in order) |
+| [How-to](how-to/index.md) | recipes for one goal each: install, capture a web page, check a stored source, run the tests |
+| [Reference](reference/index.md) | the API at a glance and generated from the code, and the CLI |
+| [Explanation](explanation/index.md) | why: the [contract](explanation/contract.md), the levels, where it looks and why it is polite, the [release gate](explanation/release-gate.md), the [decisions](peps/index.md) |

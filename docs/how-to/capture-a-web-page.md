@@ -41,11 +41,11 @@ every level built 167.1 KB; kept link, html, snapshot: 68.8 KB
 stored True
 ```
 
-What it saved, drawn (all six levels kept, on a small local page — `tools/make_hero.py`): the snapshot with every
+What it saved, drawn (all six levels kept, on a small local page — `tools/make_levels_picture.py`): the snapshot with every
 word's box from `snapshot.json`, and the folder's files.
 
 <figure markdown>
-![A captured page's snapshot with its word boxes beside the capture levels on disk](../assets/hero.png)
+![A captured page's snapshot with its word boxes beside the capture levels on disk](../assets/capture-levels.png)
 </figure>
 
 The same from the shell:

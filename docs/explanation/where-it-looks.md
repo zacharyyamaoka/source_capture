@@ -1,5 +1,18 @@
 # Where it looks, and why it is polite
 
+```mermaid
+flowchart TB
+    start(["capture(source, config)"]) --> a{"saved path or<br/>local file?"}
+    a -->|yes| done(["Resolved"])
+    a -->|"no: a URL"| b{"stored copy holds<br/>every level asked for?"}
+    b -->|yes| done
+    b -->|"no, or refresh"| c["live, politely:<br/>robots.txt · 1 request a second per host"]
+    c -->|bytes| done
+    c -->|failed| d{"stored copy with<br/>some levels?"}
+    d -->|yes| done
+    d -->|no| un(["Unavailable: every place tried"])
+```
+
 ## Local first, live as the fallback
 
 In order:

@@ -3,6 +3,17 @@
 What goes in, what comes out, and what it refuses. Anything a caller may rely on is written here; anything not
 written here may change.
 
+```mermaid
+flowchart LR
+    in(["a Source or a URL or a path<br/>+ CaptureConfig: keep · root · out · refresh · offline"]) --> sc["capture(source, config)"]
+    sel(["a selector string<br/>or one of the eight"]) --> parse["parse / compact / to_location"]
+    sc --> out(["Resolved: source · where · directory<br/>missing · notes · captured"])
+    sc -->|"nothing stored, nothing live"| un(["Unavailable: every place tried, and why"])
+    sc -->|"a browser level without the extra"| bu(["BrowserUnavailable"])
+    parse --> loc(["compact string · contract §2 Location"])
+    parse -->|"cannot address that kind"| unc(["Unconvertible"])
+```
+
 ## In
 
 - **A source**: a `Source` (from `Source.from_url`, `from_file`, `from_text`, `from_bundle` or `from_dict`), or a

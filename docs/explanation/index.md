@@ -2,6 +2,7 @@
 
 The why behind the package:
 
+- [Scope](scope.md) — what it does, and what it leaves to other packages.
 - [System](system.md) — the parts and how a link becomes a saved Source, as one diagram.
 - [Domain model](domain-model.md) — the types it speaks, generated from the code.
 - [Contract](contract.md) — what goes in, what comes out, what it refuses.
@@ -18,4 +19,4 @@ cache layout, image acceptance, user agent and field names differ, and robotpart
 **Where it came from:** `Source` and the selectors moved in from
 [source_msgs](https://github.com/zacharyyamaoka/source_msgs) (archived; its tags v0.1/v0.2 still install) in v0.3,
 2026-12-10. The capture code was extracted 2026-12-10 from Markdownify's `fetch.py`, `cache.py`, `capture*.py` and
-source-highlighter's `check.py` (same author, MIT).
+source-highlighter's `check.py` (same author, MIT). SingleFile (AGPL-3.0) runs unmodified as its own process.

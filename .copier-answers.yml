@@ -1,0 +1,14 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 59e648f
+_src_path: gh:zacharyyamaoka/package_template
+author: Zach Yamaoka
+kind: library
+languages:
+- python
+module: source_capture
+name: source-capture
+one_line: 'Raw in, Source out: save any source locally — URL, local file or a stored
+    copy — at the fidelity you choose, local first, live as the fallback.'
+owner: zacharyyamaoka
+repo: source_capture
+summary: ''

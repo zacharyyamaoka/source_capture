@@ -19,10 +19,10 @@ flowchart LR
 
 From least to most of the page: `link` is a pointer, `html` the bytes, `snapshot` what a reader saw, `pdf` a print of
 it, `single` the rendered page as one file, `archive` the whole visit. What a kept set looks like on disk, measured on
-a small page (the [home](../index.md) picture, made by `tools/make_hero.py`):
+a small page (made by `tools/make_levels_picture.py`):
 
 <figure markdown>
-![The stored snapshot of a small page with every word boxed, beside the six capture levels kept on disk with their sizes](../assets/hero.png)
+![The stored snapshot of a small page with every word boxed, beside the six capture levels kept on disk with their sizes](../assets/capture-levels.png)
 </figure>
 
 One headless-browser visit builds every level and measures it; the ones you keep stay, the rest are deleted. The size

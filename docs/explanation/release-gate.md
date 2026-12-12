@@ -3,6 +3,15 @@
 `tests/test_api.py` is [the API](../reference/index.md#at-a-glance) as one test per promise (public imports and the installed `source-capture`
 command only, on the local `http.server` site; no network). Green → tag.
 
+```mermaid
+flowchart LR
+    api["the API: one promise each<br/>Source · selectors · capture · check · CLI"] --> t["tests/test_api.py<br/>public imports + the installed command"]
+    t --> site["a local http.server site<br/>no network"]
+    t --> gate{"all green?"}
+    gate -->|yes| tag(["tag the release"])
+    gate -->|no| fix(["fix first, no tag"])
+```
+
 | promise | test (`tests/test_api.py::…`) |
 |---|---|
 | `from_url` is a link, no request | `test_from_url_is_link_only_no_network` |

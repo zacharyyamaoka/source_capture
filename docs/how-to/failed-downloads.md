@@ -17,7 +17,33 @@ flowchart LR
     C -- challenge seen / needs sign-in /<br/>no Chrome ready --> X
 ```
 
---8<-- "README.md:failed-downloads"
+A failed download is never handed to a person. `source-capture fetch <target>` (or `source_capture.fetch_ladder`)
+climbs a ladder of legitimate routes and records every attempt:
+
+1. **github**: a GitHub `blob`/`tree`/`raw` link, a bare `owner/repo@ref:path` or a gist is read from
+   raw.githubusercontent.com (a file) or the contents API (a directory, every file, recursively), pinned to the full
+   commit sha. GitLab and Bitbucket file links go to their raw URLs. The repository's web page is never the source.
+2. **plain**: the polite fetcher, `robots="local"` by default (robots.txt advisory and logged; honest User-Agent, one
+   request a second per host, refused hosts kept).
+3. **browser**: a headless render, only for a page the plain fetch got as an empty JS shell.
+4. **alternates**: the same path on the maker's other domains (robotparts `makers.toml`, plus sister stores), a
+   Wayback Machine snapshot, a file of the same name in the maker's GitHub orgs; each must name `--model`.
+5. **user_chrome**: last resort, only after a bot wall left every rung above Blocked: a `claude -p --chrome` sub-agent
+   (Sonnet) opens the page in a new tab of the user's own Chrome (the first account whose extension is ready,
+   personal first), saves its text and download links, can save a linked file through the page's own `fetch()`, and
+   closes the tab. One at a time. A challenge seen there is never touched (Blocked), a file behind a sign-in is
+   `Blocked("needs sign-in")`. Off with `--no-user-chrome` or `SOURCE_CAPTURE_USER_CHROME=0`.
+
+A **bot wall** (Cloudflare deny or challenge, CAPTCHA, JS cookie challenge) is `Blocked("bot wall: …")`: never
+solved, rendered, proxied or retried under another identity; the ladder goes to the alternates, then to the user's
+own Chrome, where an ordinary page load is the whole rung. The outcome is
+`Fetched`, `Blocked(reason, tried)` or `NotFound(tried)`; when it is not `Fetched`, find the fact in another source or
+leave it unstated with the reason.
+
+```bash
+source-capture fetch "mjbots/fdcanusb@eb2c369:hw/enclosure/fdcanusb_20200122"
+source-capture fetch https://www.omc-stepperonline.com/…-ad60-g10-d14 --model AD60-G10-D14
+```
 
 ## From Python
 

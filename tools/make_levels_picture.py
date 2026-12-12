@@ -1,4 +1,4 @@
-"""Build docs/assets/hero.png: the home page's at-a-glance picture — a link in, a saved Source with its capture levels
+"""Build docs/assets/capture-levels.png: the at-a-glance picture of a capture — a link in, a saved Source with its capture levels
 out — from a REAL capture (this package's code, headless Chromium, a local page served from 127.0.0.1).
 
 WHY a real capture, not a drawing (Zach, 2026-12-10: "aim to have a hero video/image/diagram on each home page that
@@ -6,7 +6,7 @@ really at a glance tells you what you want to see"; package standard: every pict
 panel is the stored snapshot.jpg with boxes from snapshot.json; the right is the folder the capture wrote, measured.
 
 Run (needs the `capture` extra + chromium; SingleFile for the `single` level, skipped if missing):
-    uv run --extra test --group docs python tools/make_hero.py
+    uv run --extra test --group docs python tools/make_levels_picture.py
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from PIL import Image  # noqa: E402
 from source_capture import CaptureConfig, Source, capture  # noqa: E402
 from source_capture.levels import human  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[1] / "docs" / "assets" / "hero.png"
+OUT = Path(__file__).resolve().parents[1] / "docs" / "assets" / "capture-levels.png"
 HIGHLIGHT = ("rated", "torque", "peak")
 ORANGE, INK, MUTED = "#e8590c", "#1f2328", "#6b7280"
 
@@ -61,7 +61,7 @@ def run_capture(site: Path):
             try:
                 return url, capture(Source.from_url(url, title="AK80-9"),
                                     CaptureConfig(keep=keep, root=root, out=root / "ak80-9", refresh=True))
-            except Exception as error:  # SingleFile not installed: the hero shows the other levels
+            except Exception as error:  # SingleFile not installed: the picture shows the other levels
                 print(f"keep={keep} failed ({error}); trying without single")
         raise SystemExit("capture failed")
     finally:
@@ -129,7 +129,7 @@ def main() -> None:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     figure.savefig(OUT, facecolor="white")
-    with Image.open(OUT) as png:  # WHY quantize: keep the hero small (< ~200 KB) for the docs site
+    with Image.open(OUT) as png:  # WHY quantize: keep the picture small (< ~200 KB) for the docs site
         png.convert("RGB").quantize(colors=128, method=Image.Quantize.MEDIANCUT).save(OUT, optimize=True)
     print(f"{OUT} {OUT.stat().st_size // 1024} KB · kept {', '.join(resolved.captured.kept)} · {boxed} boxes drawn")
 

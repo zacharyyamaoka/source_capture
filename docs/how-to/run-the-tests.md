@@ -1,5 +1,14 @@
 # Run the tests
 
+```mermaid
+flowchart LR
+    t["uv run --extra test pytest -q"] --> site["a local http.server site<br/>tests/conftest.py, no network"]
+    t --> gate["tests/test_api.py<br/>the release gate"]
+    t --> core["tests/test_stdlib_only.py<br/>core imports with no dependency"]
+    t --> readme["tests/test_readme.py<br/>the quick start, run"]
+    site --> br["browser tests: chromium + SingleFile<br/>installed once"]
+```
+
 ```bash
 uv run --extra test pytest -q
 ```

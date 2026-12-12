@@ -35,8 +35,8 @@ import pypdfium2
 
 fixtures = Path("tests/fixtures") if Path("tests/fixtures").is_dir() else Path("../tests/fixtures")
 measured = json.loads((fixtures / "j60-joint.locations.json").read_text())
-stored = [PageBox(m["page"], m["box"][0], m["box"][1], m["box"][2] - m["box"][0], m["box"][3] - m["box"][1],
-                  id=m["id"], label=m["label"]).compact() for m in measured]
+stored = [PageBox(measurement["page"], measurement["box"][0], measurement["box"][1], measurement["box"][2] - measurement["box"][0], measurement["box"][3] - measurement["box"][1],
+                  id=measurement["id"], label=measurement["label"]).compact() for measurement in measured]
 boxes = [parse(compact) for compact in stored]
 for compact in stored:
     print(compact)

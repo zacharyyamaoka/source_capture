@@ -1,5 +1,16 @@
 # Check a stored source against live
 
+```mermaid
+flowchart LR
+    s(["a Source + the previous entry"]) --> c["check(source, previous=…)"]
+    c -->|"same sha256"| live(["live"])
+    c -->|"different bytes"| dev(["deviated"])
+    c -->|"no sha256 stored"| lo(["link-only"])
+    c -->|"failed, fewer than 3 a day apart"| un(["unreachable (n of 3)"])
+    c -->|"failed 3 times, a day apart"| dead(["dead"])
+    c --> fb["always: both links + the stored copy to fall back on"]
+```
+
 ```python
 from source_capture import Source, check
 
