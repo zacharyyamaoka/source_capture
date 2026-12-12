@@ -20,6 +20,9 @@ replay = ["source-capture[capture]", "numpy>=1.26"]
 test = ["pytest>=8", "source-capture[replay]"]
 
 [dependency-groups]
+# WHY dev carries the test extra: the template workflow and PD901 run `--group dev` / `--group docs` only, so the groups,
+# not `--extra test`, must bring Playwright, warcio and numpy.
+dev = ["pytest>=8", "source-capture[replay]"]
 # WHY pinned majors (package standard, 2026-12-10): every package's site must look the same; bump them in
 # package_template, then `uvx copier update`. mkdocs-gallery 0.10.4 uses ast.Str (gone in Python 3.14), so
 # .python-version is 3.13; lift it when it ships a fix or the docs move to Zensical. The gallery runs the examples, and
@@ -34,6 +37,7 @@ docs = [
     "pypdfium2>=4.30",         # gallery 02 draws its PageBox selectors on the fixture PDF page (stock PDFium render)
     "mkdocs-panzoom-plugin>=0.5",  # full screen on diagrams
     "mkdocs-glightbox>=0.4",   # click an image: lightbox modal with zoom
+    "source-capture[capture]", # gallery 04 drives headless Chromium through Playwright
 ]
 
 [project.scripts]

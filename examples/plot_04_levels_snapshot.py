@@ -10,6 +10,8 @@ every visible word's box on it (`snapshot.json`), a few drawn on top.
 
 import http.server
 import json
+import subprocess
+import sys
 import tempfile
 import threading
 from functools import partial
@@ -20,6 +22,9 @@ from matplotlib.patches import Rectangle
 from PIL import Image
 
 from source_capture import CaptureConfig, Source, capture, size_table
+
+# Playwright's browser is a separate download; this is a no-op when it is already there (a fresh CI clone has none).
+subprocess.run([sys.executable, "-m", "playwright", "install", "chromium"], check=True)
 
 # A small page with a stylesheet, so the archive has more than one response to keep.
 site = Path(tempfile.mkdtemp())

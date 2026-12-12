@@ -1,7 +1,5 @@
 # Tests, the package-graph check, then the docs site to GitHub Pages. A red test still deploys (the site shows the code
 # as it is); a broken docs build (--strict: dead links, missing snippets) does not.
-# WHY the browser and SingleFile are installed: the tests drive headless Chromium on a local site (gallery 04 too), and
-# the `single` level runs SingleFile under /usr/bin/node (single.py pins that path), so node is linked there.
 name: docs
 on:
   push:
@@ -24,28 +22,25 @@ jobs:
           python-version: "3.13"
       - name: Package graph
         run: python3 tools/package_graph.py --check
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24   # WHY 24 (the dev box runs 24): SingleFile uses the global CloseEvent, missing before Node 23
-      - name: Install
-        run: |
-          uv sync --extra test --group docs
-          uv run playwright install --with-deps chromium
-          sudo ln -sf "$(command -v node)" /usr/bin/node && /usr/bin/node --version
-          uv run source-capture install-singlefile
       - name: Tests
-        run: uv run --extra test pytest -q || echo "pytest exited $?"
+        run: uv run --project . --group dev pytest -q tests || echo "pytest exited $?"
       - name: Docs
-        run: uv run --extra test --group docs mkdocs build --strict
+        run: uv run --project . --group docs mkdocs build --strict
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-  # WHY a separate deploy job (source-highlighter, 2026-11-25): GitHub's artifact list is eventually consistent; the
-  # stock two-job pattern gives it the job hand-off to catch up.
+  # WHY its own job that the deploy does not wait for: a package that left the standard shows a red check on the
+  # commit, but its site still ships. --pinned holds it to the template version it records (.copier-answers.yml), so a
+  # template change never turns every package red at once; `copier update` moves it to the next version.
+  # PS303 is the "Package graph" step above; PS402 (GitHub About link) needs a signed-in gh.
+  standard:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Package standard
+        run: uvx --from git+https://github.com/zacharyyamaoka/package_template package-standard --pinned --ignore PS303,PS402 .
   deploy:
     needs: build
     runs-on: ubuntu-24.04

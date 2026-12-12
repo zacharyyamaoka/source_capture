@@ -1995,6 +1995,10 @@ test = [
 ]
 
 [package.dev-dependencies]
+dev = [
+    { name = "pytest" },
+    { name = "source-capture", extra = ["replay"] },
+]
 docs = [
     { name = "matplotlib" },
     { name = "mkdocs" },
@@ -2005,6 +2009,7 @@ docs = [
     { name = "mkdocstrings", extra = ["python"] },
     { name = "pillow" },
     { name = "pypdfium2" },
+    { name = "source-capture", extra = ["capture"] },
 ]
 
 [package.metadata]
@@ -2021,6 +2026,10 @@ requires-dist = [
 provides-extras = ["capture", "replay", "test"]
 
 [package.metadata.requires-dev]
+dev = [
+    { name = "pytest", specifier = ">=8" },
+    { name = "source-capture", extras = ["replay"] },
+]
 docs = [
     { name = "matplotlib", specifier = ">=3.9" },
     { name = "mkdocs", specifier = ">=1.6,<2" },
@@ -2031,6 +2040,7 @@ docs = [
     { name = "mkdocstrings", extras = ["python"], specifier = ">=0.29" },
     { name = "pillow", specifier = ">=11" },
     { name = "pypdfium2", specifier = ">=4.30" },
+    { name = "source-capture", extras = ["capture"] },
 ]
 
 [[package]]
